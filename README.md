@@ -1,6 +1,6 @@
-# AI Journey presentation
+# Some stuff about AI — Ambitious About Autism presentation
 
-A browser-based presentation for “Some stuff about AI”.
+A browser-based presentation for Stuart Battersby’s talk at Ambitious About Autism’s Property and IT Development Day.
 
 ## Open the presentation
 
