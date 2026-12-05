@@ -346,6 +346,7 @@
     .eval-mark { display:inline-flex; justify-self:start; align-items:center; gap:7px; padding:7px 10px; border-radius:999px; background:rgba(76,228,211,.12); color:#9bf5e8; font-weight:900; font-size:12px; white-space:nowrap; }
     .eval-mark.miss { background:rgba(255,128,111,.14); color:#ff9d8f; }
     .eval-foot { margin:15px 4px 0; color:var(--muted); font-size:14px; }
+    .eval-takeaway { margin:12px 0 0; color:#d4e3f0; text-align:center; font-size:clamp(14px,1.3vw,17px); line-height:1.35; }
     @media (max-width:800px) { .eval-board { padding:13px; }.eval-board-head,.eval-row { grid-template-columns:1.1fr .8fr .8fr; gap:8px; }.eval-board-head span:first-child,.eval-task { grid-column:1 / -1; }.eval-board-head span:first-child { display:none; }.eval-row { padding:10px; }.eval-mark { grid-column:3; grid-row:2; } }
     @media (prefers-reduced-motion:reduce) { .eval-row { animation:none; opacity:1; } }
     @media (max-width: 800px) {
@@ -509,8 +510,8 @@
       <div class="chapter-text"><h1>Then <span>ChatGPT</span><br>came along.</h1></div>
     </section>
 
-    <section class="slide chapter-break" data-title="What if we gave it the internet?">
-      <div class="chapter-text"><h1>What if we trained it on<br><span>the entire internet?</span></h1><p class="lede" style="margin:28px auto 0;max-width:900px">No labels. Just guess the next word.<br>Again. And again. And again.</p></div>
+    <section class="slide chapter-break" data-title="What if we trained it on huge amounts of internet text?">
+      <div class="chapter-text"><h1>What if we trained it on<br><span>huge amounts of text from the internet?</span></h1><p class="lede" style="margin:28px auto 0;max-width:900px">No labels. Just guess the next word.<br>Again. And again. And again.</p></div>
     </section>
 
     <section class="slide full-image training-scale" style="background-image:url('assets/training-at-scale.png')" data-title="Training at scale">
@@ -543,11 +544,11 @@
     </section>
 
     <section class="slide chapter-break" data-title="This is generative AI">
-      <div class="chapter-text"><h1>This is<br><span>generative AI.</span></h1><p class="lede" style="margin:28px auto 0;max-width:900px">Much more general-purpose.<br>It could reply about anything it knew about.</p></div>
+      <div class="chapter-text"><h1>This is<br><span>generative AI.</span></h1><p class="lede" style="margin:28px auto 0;max-width:900px">Much more general-purpose.<br>It could discuss many topics.</p></div>
     </section>
 
     <section class="slide chapter-break" data-title="It could chat with you">
-      <div class="chapter-text"><h1>It could<br><span>chat with you.</span></h1><p class="lede" style="margin:28px auto 0;max-width:900px">But only about things it had seen in the past.</p></div>
+      <div class="chapter-text"><h1>It could<br><span>chat with you.</span></h1><p class="lede" style="margin:28px auto 0;max-width:900px">But only using what it had learned from its training data.</p></div>
     </section>
 
     <section class="slide chapter-break" data-title="What if we gave it tools?">
@@ -573,7 +574,7 @@
     </section>
 
     <section class="slide chapter-break" data-title="This is Agentic AI">
-      <div class="chapter-text"><h1>This is<br><span>Agentic AI.</span></h1><p class="lede" style="margin:28px auto 0;max-width:900px">An advanced AI model that can use traditional software tools and components.</p></div>
+      <div class="chapter-text"><h1>This is<br><span>Agentic AI.</span></h1><p class="lede" style="margin:28px auto 0;max-width:900px">An application that combines one or more advanced AI models with traditional software tools and components.</p></div>
     </section>
 
     <section class="slide brand-collage" data-title="Agentic AI in familiar assistants">
@@ -607,6 +608,7 @@
           <div class="eval-row"><div class="eval-task"><i>03</i>Capital of Australia?</div><div class="eval-answer truth">Canberra</div><div class="eval-answer">Sydney</div><div class="eval-mark miss">✕ MISMATCH</div></div>
           <p class="eval-foot">Repeat across many known tasks to see where the model is reliable—and where it needs work.</p>
         </div>
+        <p class="eval-takeaway">When you hear claims about new AI models’ capabilities, they’re usually based on evaluations and benchmarks.</p>
       </div>
     </section>
 
@@ -691,7 +693,7 @@
     </section>
 
     <section class="slide full-image safety-art" style="background-image:url('assets/safety-guardrails-clear.png')" data-title="So we add guardrails">
-      <div class="safety-headline"><p class="eyebrow">NEXT LAYER · AGENT LEVEL</p><h2>Additional guardrails wrap around the model.</h2><p class="safety-sub">The agent adds filters, permissions and tool checks around the model.</p></div>
+      <div class="safety-headline"><p class="eyebrow">NEXT LAYER · AGENT LEVEL</p><h2>Additional guardrails wrap around the model.</h2><p class="safety-sub">The agent adds filters, permissions<br>and tool checks around the model.</p></div>
     </section>
 
     <section class="slide full-image safety-art" style="background-image:url('assets/sandbox-agent-clear.png')" data-title="Keep the agent in a sandbox">
@@ -704,6 +706,10 @@
 
     <section class="slide full-image" style="background-image:url('assets/safety-crashtest-robot.png')" data-title="Crash-test AI">
       <div class="image-caption"><p class="eyebrow">AI safety · red teaming</p><h2>Don’t assume it’s safe.<br>Attack it. Get evidence.<br>Fix what fails.</h2><p>Red teamers deliberately attack the system and its guardrails to find and fix weak spots before users or attackers do.</p></div>
+    </section>
+
+    <section class="slide chapter-break" data-title="Leading AI providers test their products">
+      <div class="chapter-text"><h1>Leading AI providers<br><span>test their products too.</span></h1><p class="lede" style="margin:28px auto 0;max-width:900px">They use red teaming, evaluations and similar methods to look for weaknesses.</p></div>
     </section>
 
     <section class="slide" data-title="How I use AI">
