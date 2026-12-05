@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>Some stuff about AI</title>
+  <style>
+    :root {
+      --paper: #07111f;
+      --ink: #eff6ff;
+      --muted: #a8bbcf;
+      --teal: #4ce4d3;
+      --teal-dark: #09bfb9;
+      --coral: #ff806f;
+      --gold: #ffd166;
+      --blue: #15384b;
+      --card: #111e2e;
+      --line: rgba(164,211,231,.18);
+      --shadow: 0 22px 70px rgba(0, 0, 0, .30);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); }
+    body { font-family: ui-rounded, "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; }
+    button { font: inherit; }
+    .deck { height: 100%; position: relative; isolation: isolate; }
+    .slide {
+      position: absolute; inset: 0; display: grid; place-items: center; padding: clamp(24px, 5vw, 72px) clamp(22px, 6vw, 96px) 78px;
+      opacity: 0; transform: translateX(32px) scale(.99); transition: opacity .35s ease, transform .35s ease; pointer-events: none;
+      background: radial-gradient(ellipse at 82% 16%, rgba(25,156,201,.16), transparent 34%), radial-gradient(ellipse at 9% 88%, rgba(112,63,188,.14), transparent 34%), linear-gradient(135deg, #081321, #07101a 60%, #0a1424); overflow: auto;
+    }
+    .slide::before { content: ""; position: absolute; z-index: -1; width: 60vw; height: 60vw; border-radius: 50%; background: rgba(37,205,215,.09); right: -32vw; top: -32vw; filter: blur(2px); }
+    .slide.active { opacity: 1; transform: none; pointer-events: auto; }
+    .slide.dark { background: radial-gradient(ellipse at 70% 20%, rgba(0,197,219,.20), transparent 40%), linear-gradient(135deg,#07111f,#081a2c 55%,#11102a); color: #f3f7ff; }
+    .slide.dark::before { background: rgba(58,115,255,.14); }
+    .slide-inner { width: min(1180px, 100%); min-height: min(640px, calc(100vh - 150px)); display: grid; align-content: center; position: relative; z-index:1; }
+    .slide:not(.full-image):not(.full-video)::after { content:""; position:absolute; z-index:0; inset:0; pointer-events:none; opacity:.28; background-image:linear-gradient(rgba(120,191,214,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,191,214,.05) 1px,transparent 1px); background-size:58px 58px; mask-image:radial-gradient(ellipse at center,black,transparent 78%); }
+    .eyebrow { color: var(--teal); text-transform: uppercase; letter-spacing: .16em; font-weight: 800; font-size: clamp(11px, 1.1vw, 14px); margin: 0 0 18px; }
+    .dark .eyebrow { color: #88d2ca; }
+    h1,h2,h3,p { margin-top: 0; }
+    h1 { max-width: 800px; font-size: clamp(42px, 7vw, 88px); letter-spacing: -.055em; line-height: .98; margin-bottom: 22px; }
+    h2 { font-size: clamp(34px, 5vw, 62px); letter-spacing: -.045em; line-height: 1.03; margin-bottom: 18px; }
+    .ish-word { display:inline-block; color:#ffd166; font-size:.52em; font-style:italic; font-weight:900; letter-spacing:-.04em; transform:rotate(-8deg) translateY(-.35em); margin:0 .08em; }
+    h3 { letter-spacing: -.025em; }
+    .lede { color: var(--muted); max-width: 700px; font-size: clamp(18px, 2vw, 25px); line-height: 1.45; }
+    .dark .lede { color: #d2dfdd; }
+    .small { color: var(--muted); font-size: clamp(14px, 1.3vw, 18px); line-height: 1.45; }
+    .dark .small { color: #cfdbd9; }
+    .pill { display: inline-flex; align-items: center; gap: 9px; border: 1px solid var(--line); padding: 9px 14px; border-radius: 999px; color: var(--muted); font-weight: 700; font-size: 14px; background: rgba(17,30,46,.8); }
+    .pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); }
+    .title-layout { display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; align-items: center; }
+    .portrait-wrap { justify-self: center; position: relative; width: min(34vw, 370px); aspect-ratio: 1; }
+    .portrait-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 8px solid rgba(226,251,255,.9); box-shadow: 0 0 0 9px rgba(76,228,211,.18), 0 0 60px rgba(76,228,211,.25), var(--shadow); }
+    .thanks-layout { width:min(1080px,100%); display:grid; grid-template-columns:.8fr 1.2fr; gap:clamp(28px,5vw,72px); align-items:center; position:relative; z-index:1; }
+    .thanks-layout .portrait-wrap { width:min(29vw,310px); }
+    .thanks-copy { text-align:center; display:grid; justify-items:center; }
+    .thanks-copy h1 { margin:0 0 8px; font-size:clamp(48px,6vw,76px); }
+    .thanks-name { color:#d5e6f5; font-size:clamp(24px,2.8vw,34px); font-weight:750; margin:0 0 8px; }
+    .thanks-invite { color:var(--muted); font-size:clamp(17px,1.7vw,22px); margin:0 0 14px; }
+    .thanks-qr { width:min(25vw,250px); aspect-ratio:1; display:block; border-radius:22px; background:#fff; padding:7px; box-shadow:0 0 0 1px rgba(255,255,255,.25), 0 14px 46px rgba(0,0,0,.35); }
+    .meat-proxy-inner { width:min(1180px,100%); height:calc(100vh - 186px); min-height:430px; display:grid; grid-template-rows:auto minmax(0,1fr); gap:14px; position:relative; z-index:1; }
+    .meat-proxy-heading { display:flex; align-items:end; justify-content:space-between; gap:24px; }
+    .meat-proxy-heading h2 { font-size:clamp(28px,4vw,48px); margin:0 0 8px; }
+    .meat-proxy-heading p { color:var(--muted); font-size:clamp(15px,1.5vw,19px); line-height:1.4; margin:0; }
+    .effective-ai-note { max-width:850px; margin:30px auto 0; color:var(--muted); font-size:clamp(20px,2.4vw,30px); line-height:1.4; }
+    .meat-proxy-link { color:#ffd166; font-weight:800; white-space:nowrap; text-decoration:none; padding-bottom:4px; }
+    .meat-proxy-link:hover { text-decoration:underline; }
+    .meat-proxy-frame-wrap { min-height:0; overflow:hidden; border-radius:18px; background:#fff; border:1px solid rgba(138,205,224,.28); box-shadow:0 16px 48px rgba(0,0,0,.35); }
+    .meat-proxy-frame { display:block; width:100%; height:100%; border:0; background:#fff; }
+    .subline { margin-top: 30px; color: var(--muted); font-size: 17px; font-weight: 650; }
+    .subline span { color:#d2e8f4; font-size:14px; letter-spacing:.04em; }
+    .media-layout { display: grid; grid-template-columns: 1fr .65fr; gap: clamp(22px, 4vw, 56px); align-items: center; }
+    .video-frame { overflow: hidden; background: #02060b; border-radius: 24px; box-shadow: 0 0 0 1px rgba(76,228,211,.22), 0 24px 80px rgba(0,0,0,.4); aspect-ratio: 16/9; position: relative; }
+    .video-frame video { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .play-hint { position: absolute; top: 16px; left: 16px; z-index: 1; color: white; background: rgba(0,0,0,.45); border-radius: 20px; padding: 8px 12px; font-weight: 700; font-size: 13px; pointer-events:none; }
+    .question-mark { width: 96px; height: 96px; display: grid; place-items: center; border-radius: 30px; background: var(--gold); color: var(--ink); font-size: 67px; line-height: 1; font-weight: 900; transform: rotate(5deg); box-shadow: 8px 9px 0 var(--ink); margin-bottom: 30px; }
+    .split-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
+    .concept-card { background: linear-gradient(145deg,rgba(20,40,60,.92),rgba(13,25,40,.96)); border: 1px solid var(--line); border-radius: 22px; padding: clamp(19px, 2.5vw, 30px); min-height: 190px; box-shadow: 0 8px 26px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.04); }
+    .concept-card .icon { font-size: 42px; margin-bottom: 14px; }
+    .concept-card h3 { font-size: clamp(19px, 2vw, 26px); margin-bottom: 8px; }
+    .concept-card p { color: var(--muted); line-height: 1.4; margin-bottom: 0; }
+    .chain { display: flex; align-items: stretch; gap: 12px; margin-top: 30px; }
+    .chain-item { flex: 1; background: linear-gradient(145deg,rgba(20,40,60,.92),rgba(13,25,40,.96)); border-radius: 18px; border: 1px solid var(--line); padding: 20px 16px; text-align: center; position: relative; }
+    .chain-item:not(:last-child)::after { content: "→"; position: absolute; right: -20px; top: 38%; z-index: 2; color: var(--teal); font-size: 26px; font-weight: 900; }
+    .chain-item b { display: block; font-size: clamp(18px, 2vw, 24px); margin: 8px 0; }
+    .chain-item span { color: var(--muted); font-size: 14px; line-height: 1.35; display: block; }
+    .chain-item .icon { font-size: 36px; }
+    .tech-distinction h2 { font-size:clamp(24px,3.8vw,48px); white-space:nowrap; letter-spacing:-.05em; }
+    .ai-group { flex:3; min-width:0; position:relative; display:flex; align-items:stretch; gap:12px; padding:26px 9px 9px; border:2px solid rgba(76,228,211,.72); border-radius:24px; background:rgba(15,48,58,.28); box-shadow:0 0 24px rgba(76,228,211,.1),inset 0 0 22px rgba(76,228,211,.06); }
+    .ai-group-label { position:absolute; left:18px; top:5px; color:#8cf4e7; font-size:11px; letter-spacing:.17em; font-weight:900; text-transform:uppercase; }
+    .ai-group::after { content:"→"; position:absolute; right:-21px; top:43%; z-index:3; color:var(--teal); font-size:26px; font-weight:900; }
+    .tiny-note { margin-top: 18px; color: var(--muted); font-size: 14px; }
+    .everyday-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 30px; }
+    .everyday { background: linear-gradient(145deg,rgba(20,40,60,.92),rgba(13,25,40,.96)); border-radius: 22px; min-height: 215px; padding: 24px 20px; border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; box-shadow: inset 0 1px rgba(255,255,255,.04); }
+    .everyday .icon { font-size: 54px; }
+    .everyday b { font-size: 20px; display:block; }
+    .everyday span { color: var(--muted); font-size: 15px; line-height: 1.35; display:block; margin-top: 5px; }
+    .training-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 42px; align-items: center; margin-top: 28px; }
+    .example-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .example-tile { background: linear-gradient(145deg,#172b40,#101b2c); border: 1px solid var(--line); border-radius: 20px; text-align: center; padding: 19px 12px; }
+    .example-tile .animal { font-size: 72px; line-height: 1.1; }
+    .example-tile .label { display: inline-block; margin-top: 9px; padding: 6px 12px; background: var(--blue); color:#dffaff; border-radius: 999px; font-weight: 800; }
+    .model-box { padding: 26px; border-radius: 24px; background: var(--teal); color: white; text-align: center; box-shadow: 8px 9px 0 #075e5c; }
+    .model-box .brain { font-size: 68px; }
+    .model-box b { display: block; font-size: 24px; margin-top: 6px; }
+    .training-loop { display: flex; align-items: center; justify-content: center; gap: 11px; margin-top: 22px; color: var(--muted); font-weight: 750; flex-wrap: wrap; }
+    .training-loop span { background: #0e1b2a; border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; }
+    .training-loop i { color: var(--coral); font-style: normal; font-size: 21px; }
+    .sentence-card { background: linear-gradient(145deg,#122238,#0d192a); border: 1px solid var(--line); border-radius: 28px; padding: clamp(26px, 5vw, 58px); box-shadow: var(--shadow); margin: 26px 0 18px; }
+    .sentence-card .sentence { font-size: clamp(28px, 5vw, 58px); letter-spacing: -.04em; line-height: 1.2; font-weight: 800; }
+    .blank { display: inline-block; min-width: 155px; border-bottom: 5px dashed var(--coral); color: var(--teal); }
+    .reveal { color: #061922; background: var(--teal); padding: 0 10px 5px; border-radius: 12px; box-shadow: 0 0 34px rgba(76,228,211,.2); }
+    .next-token { display:inline-block; color:#061922; background:var(--teal); padding:2px 12px 7px; border-radius:12px; box-shadow:0 0 34px rgba(76,228,211,.2); opacity:0; transform:translateY(12px) scale(.94); }
+    .token-demo.active .next-token { animation:tokenReveal .7s cubic-bezier(.2,.8,.2,1) 1s forwards; }
+    .token-demo .token-after { opacity:0; }
+    .token-demo.active .token-after { animation:tokenExplain .6s ease 2s forwards; }
+    @keyframes tokenReveal { to { opacity:1; transform:none; } }
+    @keyframes tokenExplain { to { opacity:1; } }
+    .qa-demo-grid { display:grid; grid-template-columns:.9fr 1.1fr; gap:22px; margin-top:25px; align-items:stretch; }
+    .qa-message { border-radius:22px; padding:clamp(22px,3vw,34px); background:linear-gradient(145deg,#13273c,#0c1828); border:1px solid var(--line); box-shadow:var(--shadow); }
+    .qa-message small { display:block; margin-bottom:14px; color:#89e9df; font-size:13px; font-weight:850; letter-spacing:.15em; }
+    .qa-message p { margin:0; font-size:clamp(19px,2.25vw,29px); line-height:1.35; }
+    .qa-question { border-color:rgba(255,203,105,.48); opacity:0; transform:translateY(16px); }
+    .qa-question small { color:#ffd67a; }
+    .qa-answer { border-color:rgba(76,228,211,.4); opacity:0; transform:translateY(16px); }
+    .qa-demo.active .qa-question { animation:qaEnter .6s cubic-bezier(.2,.8,.2,1) .2s both; }
+    .qa-demo.active .qa-answer { animation:qaEnter .65s cubic-bezier(.2,.8,.2,1) 1.25s forwards; }
+    @keyframes qaEnter { to { opacity:1; transform:none; } }
+    .workflow-question { display:flex; align-items:center; gap:17px; margin:20px 0 22px; padding:19px 24px; border:1px solid rgba(255,203,105,.46); border-radius:22px; background:linear-gradient(110deg,rgba(43,40,37,.92),rgba(16,31,47,.94)); opacity:0; transform:translateY(15px); }
+    .workflow-who { flex:0 0 auto; color:#ffd67a; font-size:12px; font-weight:900; letter-spacing:.14em; }
+    .workflow-question p { margin:0; font-size:clamp(20px,2.5vw,32px); font-weight:740; line-height:1.2; }
+    .workflow-sequence { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; align-items:stretch; }
+    .workflow-step { position:relative; min-height:142px; padding:21px 20px; border:1px solid rgba(76,228,211,.28); border-radius:22px; background:linear-gradient(145deg,rgba(20,40,60,.95),rgba(9,21,35,.97)); opacity:0; transform:translateY(18px) scale(.98); }
+    .workflow-step:not(:last-child)::after { content:'→'; position:absolute; top:39%; right:-19px; z-index:2; color:var(--teal); font-size:27px; font-weight:900; }
+    .workflow-step small,.workflow-answer small { display:block; margin-bottom:11px; color:#87e9df; font-size:12px; font-weight:900; letter-spacing:.14em; }
+    .workflow-step b { display:block; font-size:clamp(17px,1.8vw,22px); line-height:1.2; }
+    .workflow-step span { display:block; margin-top:8px; color:var(--muted); font-size:15px; line-height:1.3; }
+    .workflow-step:nth-child(2) { border-color:rgba(98,200,255,.4); }
+    .workflow-slide.active .workflow-question { animation:qaEnter .55s ease .15s both; }
+    .workflow-slide.active .workflow-step { animation:workflowStep .55s cubic-bezier(.2,.8,.2,1) both; }
+    .workflow-slide.active .workflow-step:nth-child(1) { animation-delay:1s; }
+    .workflow-slide.active .workflow-step:nth-child(2) { animation-delay:2s; }
+    .workflow-slide.active .workflow-step:nth-child(3) { animation-delay:3s; }
+    .workflow-answer { margin-top:22px; padding:17px 22px; border-left:5px solid var(--teal); border-radius:0 17px 17px 0; background:rgba(19,59,63,.82); opacity:0; transform:translateY(15px); }
+    .workflow-answer p { margin:0; font-size:clamp(18px,2vw,24px); line-height:1.3; }
+    .workflow-slide.active .workflow-answer { animation:qaEnter .6s ease 4s forwards; }
+    @keyframes workflowStep { to { opacity:1;transform:none; } }
+    .brand-collage { background:radial-gradient(ellipse at 76% 25%,rgba(34,169,203,.18),transparent 34%),radial-gradient(ellipse at 16% 88%,rgba(116,61,188,.16),transparent 37%),linear-gradient(135deg,#07111f,#09172a 55%,#11102a); }
+    .brand-collage .slide-inner { width:min(1200px,100%); }
+    .brand-heading { max-width:1000px; margin-bottom:26px; }
+    .brand-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; }
+    .brand-tile { display:flex; align-items:center; gap:16px; min-height:132px; padding:18px; border:1px solid rgba(146,213,228,.22); border-radius:23px; background:linear-gradient(145deg,rgba(22,41,61,.88),rgba(10,22,37,.92)); box-shadow:0 14px 40px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.04); opacity:0; transform:translateY(20px) scale(.98); }
+    .brand-collage.active .brand-tile { animation:brandIn .6s cubic-bezier(.2,.8,.2,1) var(--delay) both; }
+    .brand-mark { display:grid; flex:0 0 76px; width:76px; height:76px; place-items:center; border-radius:21px; font-size:48px; font-weight:900; line-height:1; box-shadow:0 0 28px rgba(76,228,211,.08); }
+    .brand-collage.active .brand-mark { animation:brandFloat 4.8s ease-in-out infinite; }
+    .brand-tile b { font-size:clamp(18px,1.8vw,25px); line-height:1.13; }
+    .brand-tile:nth-child(2) .brand-mark { animation-delay:.5s; }
+    .brand-tile:nth-child(3) .brand-mark { animation-delay:1s; }
+    .brand-tile:nth-child(4) .brand-mark { animation-delay:1.5s; }
+    .brand-tile:nth-child(5) .brand-mark { animation-delay:2s; }
+    .brand-tile:nth-child(6) .brand-mark { animation-delay:2.5s; }
+    .brand-mark.chatgpt { color:#8ce4c6; background:rgba(35,111,90,.25); }
+    .brand-mark.claude { color:#ffad79; background:rgba(143,79,38,.24); }
+    .brand-mark.copilot { color:#79dcf3; background:linear-gradient(135deg,rgba(36,148,206,.26),rgba(177,92,213,.24),rgba(231,126,84,.2)); font-size:68px; }
+    .brand-mark.grok { color:#f1f5ff; background:rgba(130,151,178,.18); }
+    .brand-mark.gemini { color:#a6a5ff; background:rgba(92,77,193,.25); }
+    .brand-mark.perplexity { color:#82e3e8; background:rgba(38,130,143,.24); font-size:44px; }
+    .brand-footnote { margin:18px 0 0; color:rgba(220,235,246,.72); font-size:14px; }
+    @keyframes brandIn { to { opacity:1;transform:translateY(0) scale(1); } }
+    @keyframes brandFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
+    .personal-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:20px; }
+    .personal-grid .personal-card { padding:18px; min-height:150px; }
+    .personal-grid .personal-card .bigicon { font-size:38px; }
+    .personal-grid .personal-card h3 { font-size:20px; margin:5px 0 6px; }
+    .personal-grid .personal-card p { font-size:15px; line-height:1.35; margin:0; }
+    .safety-headline { position:absolute; z-index:2; top:10%; left:clamp(24px,7vw,110px); max-width:min(700px,47vw); }
+    .safety-headline .eyebrow { color:#88f1e5; margin-bottom:14px; text-shadow:0 2px 18px rgba(0,0,0,.7); }
+    .safety-headline h2 { font-size:clamp(34px,5vw,68px); line-height:1.02; margin:0; text-shadow:0 3px 24px rgba(0,0,0,.76); }
+    .safety-headline .safety-sub { margin:16px 0 0; color:#e1eff5; font-size:clamp(16px,1.8vw,22px); line-height:1.35; text-shadow:0 2px 18px rgba(0,0,0,.8); }
+    .safety-headline.three-layer-headline { top:8%; left:clamp(24px,4vw,60px); max-width:min(400px,31vw); }
+    .safety-headline.three-layer-headline h2 { font-size:clamp(25px,3.2vw,40px); line-height:1.08; }
+    .safety-headline.three-layer-headline .safety-sub { font-size:clamp(14px,1.25vw,17px); }
+    .safety-headline.model-tuning-headline { top:9%; left:clamp(24px,4vw,60px); max-width:min(400px,31vw); }
+    .safety-headline.model-tuning-headline h2 { font-size:clamp(25px,3.2vw,40px); line-height:1.08; }
+    .safety-headline.model-tuning-headline .safety-sub { font-size:clamp(14px,1.3vw,18px); }
+    .safety-headline.sandbox-headline { top:9%; left:clamp(24px,4vw,60px); max-width:min(400px,31vw); }
+    .safety-headline.sandbox-headline h2 { font-size:clamp(25px,3.2vw,40px); line-height:1.08; }
+    .safety-headline.sandbox-headline .safety-sub { font-size:clamp(14px,1.3vw,18px); }
+    .full-image.safety-art::after { background:linear-gradient(90deg,rgba(4,10,19,.25),transparent 52%); }
+    .next-steps { display: flex; gap: 12px; margin-top: 26px; align-items: center; flex-wrap: wrap; }
+    .next-steps span { background: #111e2e; border: 1px solid var(--line); border-radius: 15px; padding: 13px 17px; font-weight: 750; }
+    .next-steps b { color: var(--coral); font-size: 23px; }
+    .sources-visual { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; margin-top: 32px; }
+    .sources-cloud { min-height: 230px; background: radial-gradient(circle at 50% 45%,rgba(28,178,196,.18),transparent 65%),#0d1b2a; border:1px solid var(--line); border-radius: 30px; padding: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-content: center; justify-content: center; }
+    .sources-cloud span { background: #172b40; border:1px solid var(--line); border-radius: 999px; padding: 11px 16px; font-weight: 720; box-shadow: 0 4px 10px rgba(0,0,0,.15); }
+    .human-refine { background: linear-gradient(145deg,#172b40,#101b2c); border: 1px solid var(--line); border-radius: 24px; padding: 27px; text-align: center; }
+    .human-refine .icon { font-size: 48px; }
+    .human-refine b { display: block; font-size: 21px; margin: 7px 0; }
+    .human-refine p { margin: 0; color: var(--muted); line-height: 1.4; }
+    .visa-layout { display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; align-items: stretch; margin-top: 24px; }
+    .photo-frame { background: #0b1725; padding: 8px; border:1px solid var(--line); border-radius: 22px; overflow: hidden; height: min(52vh, 460px); box-shadow: var(--shadow); }
+    .photo-frame img { width:100%; height:100%; object-fit: contain; display:block; border-radius: 14px; }
+    .photo-frame img.zoomable { cursor:zoom-in; }
+    .photo-frame img.zoomable:focus-visible { outline:4px solid var(--teal); outline-offset:-5px; }
+    .photo-frame.zoom img { object-fit: cover; object-position: center; }
+    .photo-lightbox { position:fixed; inset:0; z-index:30; display:none; align-items:center; justify-content:center; flex-direction:column; gap:14px; padding:5vh 5vw; background:rgba(2,7,14,.94); cursor:zoom-out; }
+    .photo-lightbox.open { display:flex; }
+    .photo-lightbox img { max-width:92vw; max-height:84vh; object-fit:contain; border-radius:14px; box-shadow:0 20px 80px rgba(0,0,0,.55); }
+    .photo-lightbox p { color:#f1f7ff; margin:0; font-weight:750; text-align:center; }
+    .lightbox-close { position:absolute; top:18px; right:22px; width:48px; height:48px; border-radius:50%; border:1px solid rgba(255,255,255,.35); background:#122239; color:white; font-size:32px; cursor:pointer; }
+    .visa-caption { display: flex; align-items: center; gap: 12px; margin-top: 15px; font-weight: 760; }
+    .magnify { background: var(--gold); border: 2px solid var(--ink); border-radius: 50%; width: 38px; height: 38px; display:grid;place-items:center; font-size:20px; }
+    .agent-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 17px; margin-top: 35px; align-items: stretch; }
+    .agent-step { background: linear-gradient(145deg,rgba(20,40,60,.92),rgba(13,25,40,.96)); border: 1px solid var(--line); border-radius: 22px; text-align: center; padding: 23px 16px; position: relative; }
+    .agent-step:not(:last-child)::after { content: "→"; position: absolute; right: -21px; top: 40%; z-index: 1; color: var(--teal); font-size: 26px; font-weight: 900; }
+    .agent-step .icon { font-size: 48px; }
+    .agent-step b { display:block; font-size: 19px; margin: 10px 0 6px; }
+    .agent-step span { color: var(--muted); font-size: 14px; line-height: 1.35; }
+    .personal-split { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:30px; }
+    .personal-card { background:linear-gradient(145deg,rgba(20,40,60,.92),rgba(13,25,40,.96)); border:1px solid var(--line); border-radius:25px; padding:30px; min-height:260px; position:relative; overflow:hidden; }
+    .personal-card .bigicon { font-size:65px; }
+    .personal-card h3 { font-size:26px; margin:12px 0 8px; }
+    .personal-card p { color:var(--muted); font-size:17px; line-height:1.45; max-width:400px; }
+    .quote { font-size:clamp(23px,3vw,37px); letter-spacing:-.03em; line-height:1.2; font-weight:780; margin:28px 0; max-width:800px; }
+    .safety-row { display:grid; grid-template-columns:1fr 1fr; gap:23px; margin-top:28px; }
+    .safety-card { border:1px solid rgba(154,218,232,.22); background:rgba(14,31,47,.72); border-radius:24px; padding:26px; min-height:240px; }
+    .safety-card .icon { font-size:58px; }
+    .safety-card h3 { font-size:24px; margin:12px 0 8px; }
+    .safety-card p { color:#d2dfdd; line-height:1.45; margin:0; }
+    .guardrail { position:relative; height:56px; margin:22px 0 12px; border-bottom:7px solid #d8e1db; }
+    .guardrail::before,.guardrail::after { content:""; position:absolute; bottom:-28px; width:7px; height:28px; background:#d8e1db; }
+    .guardrail::before { left:15%; }.guardrail::after { right:15%; }
+    .guardrail span { position:absolute; left:0; right:0; bottom:1px; border-top:7px solid #d8e1db; }
+    .use-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:17px; margin-top:27px; }
+    .use-card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:23px; }
+    .use-card .icon { font-size:42px; }
+    .use-card b { display:block; font-size:20px; margin:8px 0; }
+    .use-card p { margin:0; color:var(--muted); line-height:1.4; }
+    .copilot-grid { grid-template-columns:repeat(2,1fr); gap:14px; margin-top:22px; }
+    .copilot-card { min-height:154px; padding:19px 21px; position:relative; overflow:hidden; }
+    .copilot-card::after { content:""; position:absolute; right:-34px; top:-42px; width:110px; height:110px; border:1px solid rgba(76,228,211,.16); border-radius:28px; transform:rotate(24deg); }
+    .copilot-card .app-tag { display:inline-block; margin:2px 0 8px; padding:5px 9px; border:1px solid rgba(76,228,211,.24); border-radius:999px; color:#9bf5e8; font-size:11px; font-weight:850; letter-spacing:.08em; text-transform:uppercase; }
+    .copilot-card h3 { font-size:19px; margin:0 0 6px; }
+    .copilot-card p { max-width:460px; font-size:15px; line-height:1.35; }
+    .copilot-note { margin:13px 0 0; color:var(--muted); font-size:13px; line-height:1.4; }
+    .injection-slide .slide-inner { width:min(1160px,100%); }
+    .injection-slide h2 { margin-bottom:10px; }
+    .injection-slide .lede { margin-bottom:22px; }
+    .injection-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:13px; }
+    .injection-card { min-width:0; padding:16px; border:1px solid rgba(164,211,231,.2); border-radius:23px; background:linear-gradient(145deg,rgba(20,40,60,.94),rgba(10,23,38,.96)); box-shadow:var(--shadow); }
+    .injection-card.direct { border-top:3px solid #ff806f; }
+    .injection-card.indirect { border-top:3px solid #b995ff; }
+    .injection-label { display:inline-flex; margin-bottom:15px; padding:7px 10px; border-radius:999px; background:rgba(255,255,255,.07); color:#f2f7ff; font-size:11px; font-weight:900; letter-spacing:.13em; }
+    .injection-flow { display:flex; align-items:center; gap:6px; min-height:106px; }
+    .injection-node { flex:1; min-width:0; padding:9px 6px; border-radius:15px; background:rgba(3,12,24,.62); text-align:center; }
+    .injection-node .icon { font-size:29px; line-height:1.1; }
+    .injection-node b { display:block; margin:6px 0 3px; font-size:13px; }
+    .injection-node small { display:block; color:var(--muted); font-size:11px; line-height:1.25; }
+    .injection-arrow { color:var(--teal); font-size:19px; font-weight:900; flex:none; }
+    .injection-prompt { flex:1.2; min-width:0; padding:10px 8px; border:1px solid rgba(255,128,111,.42); border-radius:14px 14px 14px 3px; color:#ffe2de; background:rgba(255,128,111,.1); font-size:12px; font-weight:800; text-align:center; line-height:1.3; }
+    .injection-hidden { display:block; margin-top:5px; color:#ffab9f; font-size:10px; font-weight:850; letter-spacing:.04em; }
+    .injection-caption { margin:13px 0 0; color:#c8d8e8; font-size:12px; line-height:1.4; }
+    .injection-card.emergent { border-top:3px solid #ffc86b; }
+    .injection-card.emergent .injection-prompt { border-color:rgba(255,200,107,.42); color:#ffebc4; background:rgba(255,200,107,.1); }
+    .injection-card.misuse { border-top:3px solid #6eb7ff; }
+    .injection-card.misuse .injection-prompt { border-color:rgba(110,183,255,.42); color:#d6eaff; background:rgba(110,183,255,.1); }
+    .injection-slide .lede { font-size:clamp(17px,1.8vw,22px); }
+    .closing-question { background:linear-gradient(135deg,#10253b,#15132b); color:#f3f7ff; border:1px solid var(--line); border-radius:30px; padding:clamp(28px,5vw,60px); box-shadow:var(--shadow); margin-top:26px; }
+    .closing-question strong { color:#95f2e5; }
+    .controls { position:fixed; left:0; right:0; bottom:0; z-index:10; min-height:62px; display:flex; align-items:center; justify-content:space-between; padding:10px clamp(14px,3vw,38px); background:rgba(6,14,25,.94); border-top:1px solid rgba(164,211,231,.18); backdrop-filter:blur(10px); }
+    .control-group { display:flex; align-items:center; gap:9px; }
+    .control-btn { border:1px solid var(--line); background:#102033; color:var(--ink); border-radius:12px; min-width:42px; height:40px; padding:0 13px; cursor:pointer; font-weight:800; }
+    .control-btn:hover { border-color:var(--teal); color:var(--teal-dark); }
+    .control-btn:focus-visible { outline:3px solid var(--coral); outline-offset:2px; }
+    .counter { color:var(--muted); font-size:14px; font-weight:750; min-width:80px; text-align:center; }
+    .progress { position:fixed; top:0; left:0; right:0; height:5px; z-index:11; background:rgba(164,211,231,.1); }
+    .progress span { display:block; width:0; height:100%; background:var(--coral); transition:width .3s ease; }
+    .footer-mark { position:absolute; bottom:25px; left:clamp(22px,6vw,96px); color:rgba(196,224,238,.43); font-size:12px; letter-spacing:.14em; font-weight:750; }
+    .dark .footer-mark { color:rgba(255,255,255,.48); }
+    .speaker-bubble { background:#e6fbff; color:#101c29; border:2px solid #0b1725; border-radius:24px 24px 24px 4px; padding:16px 19px; font-size:18px; font-weight:720; box-shadow:5px 6px 0 rgba(0,0,0,.45); transform:rotate(-2deg); display:inline-block; }
+    .tag-row { display:flex; flex-wrap:wrap; gap:9px; margin-top:20px; }
+    .tag { border-radius:999px; background:#143444; border:1px solid rgba(76,228,211,.16); padding:8px 12px; font-size:14px; font-weight:760; color:#d8faff; }
+    .dark .tag { background:rgba(255,255,255,.13); color:#fffaf1; }
+    .full-video { display:block; padding:0 0 62px; background:#020812; }
+    .full-video::before { display:none; }
+    .full-video .video-wall { position:absolute; inset:0 0 62px 44%; width:56%; height:calc(100% - 62px); object-fit:contain; background:#020812; }
+    .full-video .video-shade { position:absolute; inset:0 0 62px 44%; background:linear-gradient(0deg,rgba(3,10,19,.36),transparent 35%); pointer-events:none; }
+    .full-video .video-copy { position:absolute; z-index:2; left:clamp(24px,6vw,90px); top:50%; transform:translateY(-50%); width:min(36vw,500px); pointer-events:none; }
+    .full-video .video-copy h2 { text-shadow:0 3px 24px rgba(0,0,0,.7); }
+    .full-video .video-copy .lede { color:#e1eff5; text-shadow:0 2px 18px rgba(0,0,0,.8); }
+    .full-image { display:block; padding:0 0 62px; background-size:cover; background-position:center; }
+    .full-image::before { display:none; }
+    .full-image::after { content:""; position:absolute; inset:0 0 62px; background:linear-gradient(90deg,rgba(4,10,19,.5),transparent 40%),linear-gradient(0deg,rgba(4,10,19,.88),transparent 52%); pointer-events:none; }
+    .full-image .image-caption { position:absolute; z-index:2; left:clamp(24px,7vw,110px); bottom:clamp(88px,13vh,150px); max-width:min(660px,70vw); }
+    .full-image .image-caption h2 { font-size:clamp(32px,5vw,64px); text-shadow:0 3px 24px rgba(0,0,0,.6); }
+    .full-image .image-caption p { font-size:clamp(17px,2vw,23px); color:#d6e6f0; }
+    .rust-quote { position:absolute; z-index:2; top:7%; right:10.5%; width:33%; height:25%; display:grid; place-items:center; text-align:center; font-size:clamp(20px,2.2vw,34px); line-height:1.05; font-weight:1000; letter-spacing:-.04em; color:#0d1521; transform:rotate(-1deg); pointer-events:none; }
+    .full-image.rust::after { background:linear-gradient(90deg,rgba(4,10,19,.70),rgba(4,10,19,.02) 48%,transparent),linear-gradient(0deg,rgba(4,10,19,.82),transparent 45%); }
+    .full-image.training::after { background:linear-gradient(90deg,rgba(4,10,19,.54),transparent 42%),linear-gradient(0deg,rgba(4,10,19,.1),transparent 45%); }
+    .full-image.training-scale::after { background:linear-gradient(90deg,rgba(4,10,19,.22),transparent 42%); }
+    .full-image.feedback::after { background:linear-gradient(90deg,rgba(4,10,19,.18),transparent 48%); }
+    .full-image.tool-orchestrator::after { background:linear-gradient(90deg,rgba(4,10,19,.18),transparent 48%); }
+    .pre-title { position:absolute; z-index:2; top:10%; left:clamp(24px,7vw,110px); }
+    .pre-title.tool-title { max-width:clamp(280px,38vw,460px); }
+    .pre-title .eyebrow { color:#80fff3; margin-bottom:12px; text-shadow:0 2px 18px rgba(0,0,0,.6); }
+    .pre-title p { color:#e1eff5; font-size:clamp(15px,1.6vw,20px); margin:0; text-shadow:0 2px 18px rgba(0,0,0,.7); }
+    .source-flow-card { position:absolute; z-index:3; left:3%; top:44%; padding:10px 15px; min-width:112px; border:1px solid rgba(119,249,239,.9); border-radius:9px; color:#eaffff; background:rgba(4,24,39,.88); box-shadow:0 0 24px rgba(37,220,223,.38); font-size:clamp(11px,1vw,15px); font-weight:850; letter-spacing:.1em; text-align:center; opacity:0; animation:sourceStream 5.2s linear infinite; }
+    .source-flow-card:nth-child(3) { top:50%; animation-delay:1.1s; }
+    .source-flow-card:nth-child(4) { top:56%; animation-delay:2.2s; }
+    .source-flow-card:nth-child(5) { top:62%; animation-delay:3.3s; }
+    @keyframes sourceStream { 0% { transform:translateX(-18vw) translateY(0); opacity:0; } 12% { opacity:.96; } 72% { opacity:.96; } 100% { transform:translateX(67vw) translateY(8vh) scale(.78); opacity:0; } }
+    .tool-orbit { position:absolute; z-index:3; inset:0 0 62px; pointer-events:none; }
+    .tool-pulse { position:absolute; width:clamp(52px,8vw,142px); aspect-ratio:1; border:2px solid rgba(101,243,255,.82); border-radius:28%; box-shadow:0 0 26px rgba(57,220,255,.42),inset 0 0 18px rgba(57,220,255,.14); opacity:0; transform:scale(.78); }
+    .tool-orchestrator.active .tool-pulse { animation:toolPulse 2.8s ease-in-out infinite; }
+    .tool-pulse.search { left:58%;top:10%; }
+    .tool-pulse.email { left:74.5%;top:4%;animation-delay:.45s; border-color:rgba(196,131,255,.86); }
+    .tool-pulse.maps { left:83.2%;top:23%;animation-delay:.9s; border-color:rgba(196,131,255,.86); }
+    .tool-pulse.calendar { left:81.5%;top:44%;animation-delay:1.35s; }
+    .tool-pulse.code { left:69%;top:61%;animation-delay:1.8s; border-color:rgba(196,131,255,.86); }
+    @keyframes toolPulse { 0%,100% { opacity:.28;transform:scale(.9); } 50% { opacity:.95;transform:scale(1.09); } }
+    .pre-label-chip { position:absolute; z-index:3; left:36%; top:31%; width:16.2%; height:6.9%; display:grid; place-items:center; color:#08212b; background:rgba(212,255,255,.88); border:1px solid rgba(76,228,211,.9); border-radius:999px; font-size:clamp(12px,1.25vw,19px); font-weight:1000; letter-spacing:.18em; box-shadow:0 0 28px rgba(76,228,211,.35); animation:labelFly 5.2s ease-in-out infinite; }
+    .pre-label-chip.dog { left:38.4%; top:41.3%; animation-delay:1.35s; }
+    @keyframes labelFly { 0%,12% { transform:translate(0,0); opacity:.25; } 19% { opacity:1; } 72% { transform:translate(24vw,14vh) scale(.82); opacity:1; } 90%,100% { transform:translate(24vw,14vh) scale(.82); opacity:0; } }
+    .chapter-break { background:radial-gradient(ellipse at 50% 54%,rgba(28,160,212,.2),transparent 42%),linear-gradient(135deg,#060b16,#0a1627 50%,#0d0a1e); }
+    .chapter-break::before { width:50vw;height:50vw;right:25vw;top:25vh;background:rgba(93,95,255,.09); }
+    .chapter-break .chapter-text { position:relative;z-index:1;text-align:center;max-width:1000px; }
+    .chapter-break h1 { max-width:none;margin:0;font-size:clamp(50px,8.7vw,118px);line-height:.98;letter-spacing:-.065em; }
+    .chapter-break h1 span { color:#71f2e1;text-shadow:0 0 45px rgba(76,228,211,.24); }
+    .chapter-break.active h1 { animation:chapterArrive .8s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes chapterArrive { from { opacity:0; transform:translateY(18px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+    .eval-slide .slide-inner { width:min(1120px,100%); }
+    .eval-kicker { display:inline-flex; align-items:center; gap:10px; border:1px solid rgba(76,228,211,.3); border-radius:999px; padding:8px 13px; color:#9bf5e8; background:rgba(13,47,58,.58); font-size:12px; font-weight:900; letter-spacing:.14em; }
+    .eval-slide h2 { margin:19px 0 10px; }
+    .eval-slide .lede { margin-bottom:24px; }
+    .eval-board { position:relative; padding:20px; border:1px solid rgba(129,221,235,.28); border-radius:25px; background:linear-gradient(145deg,rgba(13,29,48,.96),rgba(8,20,34,.96)); box-shadow:0 24px 70px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.05); overflow:hidden; }
+    .eval-board::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.34; background:linear-gradient(90deg,transparent 49.8%,rgba(76,228,211,.12) 50%,transparent 50.2%); }
+    .eval-board-head,.eval-row { display:grid; grid-template-columns:1.25fr .8fr .8fr .55fr; gap:12px; align-items:center; }
+    .eval-board-head { padding:0 14px 13px; color:#88d2ca; font-size:11px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; }
+    .eval-row { position:relative; z-index:1; min-height:64px; padding:11px 14px; margin-top:8px; background:rgba(20,40,60,.84); border:1px solid rgba(164,211,231,.14); border-radius:15px; opacity:0; animation:evalIn .55s ease forwards; }
+    .eval-row:nth-child(2) { animation-delay:.18s; }.eval-row:nth-child(3) { animation-delay:.38s; }.eval-row:nth-child(4) { animation-delay:.58s; }
+    @keyframes evalIn { to { opacity:1; transform:translateY(0); } from { opacity:0; transform:translateY(9px); } }
+    .eval-task { display:flex; align-items:center; gap:12px; font-weight:780; }
+    .eval-task i { width:30px; height:30px; flex:none; display:grid; place-items:center; border-radius:9px; background:rgba(76,228,211,.13); color:#8cf4e7; font-size:12px; font-style:normal; }
+    .eval-answer { font-size:clamp(14px,1.45vw,18px); color:#e6f2ff; }
+    .eval-answer.truth { color:#9bf5e8; font-weight:800; }
+    .eval-mark { display:inline-flex; justify-self:start; align-items:center; gap:7px; padding:7px 10px; border-radius:999px; background:rgba(76,228,211,.12); color:#9bf5e8; font-weight:900; font-size:12px; white-space:nowrap; }
+    .eval-mark.miss { background:rgba(255,128,111,.14); color:#ff9d8f; }
+    .eval-foot { margin:15px 4px 0; color:var(--muted); font-size:14px; }
+    @media (max-width:800px) { .eval-board { padding:13px; }.eval-board-head,.eval-row { grid-template-columns:1.1fr .8fr .8fr; gap:8px; }.eval-board-head span:first-child,.eval-task { grid-column:1 / -1; }.eval-board-head span:first-child { display:none; }.eval-row { padding:10px; }.eval-mark { grid-column:3; grid-row:2; } }
+    @media (prefers-reduced-motion:reduce) { .eval-row { animation:none; opacity:1; } }
+    @media (max-width: 800px) {
+      .slide { padding:24px 20px 76px; }
+      .slide-inner { min-height:calc(100vh - 125px); }
+      .title-layout,.media-layout,.training-layout,.visa-layout,.personal-split,.safety-row,.qa-demo-grid { grid-template-columns:1fr; }
+      .portrait-wrap { width:min(48vw,250px); }
+      .thanks-layout { grid-template-columns:1fr; gap:14px; }
+      .thanks-layout .portrait-wrap { width:min(30vw,180px); }
+      .thanks-copy h1 { font-size:clamp(38px,8vw,56px); }
+      .thanks-name { font-size:clamp(20px,4vw,26px); margin-bottom:5px; }
+      .thanks-invite { font-size:16px; margin-bottom:10px; }
+      .thanks-qr { width:min(38vw,190px); border-radius:16px; padding:5px; }
+      .meat-proxy-inner { height:calc(100vh - 160px); min-height:470px; }
+      .meat-proxy-heading { display:block; }
+      .meat-proxy-link { display:inline-block; margin-top:10px; }
+      .effective-ai-note { margin-top:20px; }
+      .media-layout { gap:20px; }
+      .question-mark { width:62px;height:62px;font-size:42px;margin:0 0 14px; }
+      .chain { flex-wrap:wrap; }
+      .chain-item { min-width:calc(50% - 8px); }
+      .ai-group { flex:1 1 100%; }
+      .ai-group .chain-item { flex:1; min-width:0; padding:16px 10px; }
+      .chain-item::after { display:none; }
+      .everyday-grid { grid-template-columns:1fr 1fr; }
+      .everyday { min-height:160px;padding:18px; }
+      .agent-flow { grid-template-columns:1fr 1fr; }
+      .agent-step::after { display:none; }
+      .sources-visual { grid-template-columns:1fr; }
+      .workflow-sequence { grid-template-columns:1fr;gap:12px; }
+      .workflow-step { min-height:auto; }
+      .workflow-step:not(:last-child)::after { display:none; }
+      .brand-grid { grid-template-columns:repeat(2,1fr); }
+      .personal-grid { grid-template-columns:repeat(2,1fr); }
+      .photo-frame { height:30vh; }
+      .use-grid { grid-template-columns:1fr; }
+      .copilot-grid { grid-template-columns:1fr 1fr; gap:10px; }
+      .copilot-card { min-height:175px; padding:15px; }
+      .copilot-card .icon { font-size:34px; }
+      .copilot-card h3 { font-size:17px; }
+      .copilot-card p { font-size:13px; }
+      .injection-grid { grid-template-columns:1fr; gap:12px; }
+      .injection-card { padding:14px; }
+      .injection-flow { min-height:110px; }
+      .rust-quote { top:6%;right:6%;width:38%;height:25%;font-size:clamp(12px,4vw,20px); }
+      .full-image .image-caption { bottom:86px;max-width:85vw; }
+      .full-video .video-wall { inset:0 0 62px 43%; width:57%; }
+      .full-video .video-shade { inset:0 0 62px 43%; }
+      .full-video .video-copy { left:22px;top:50%;width:37vw; }
+      .full-video .video-copy h2 { font-size:clamp(24px,4.6vw,38px); }
+      .pre-title { top:8%; }
+      .pre-label-chip { width:20%;height:5%;font-size:clamp(10px,2.6vw,16px); }
+      .pre-label-chip.dog { left:38.4%; }
+      .source-flow-card { min-width:84px;padding:8px 10px;letter-spacing:.04em; }
+      h1 { font-size:clamp(42px,12vw,70px); }
+      h2 { font-size:clamp(34px,9vw,52px); }
+      .footer-mark { display:none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .source-flow-card { animation:none; opacity:.8; transform:none; }
+      .next-token,.token-demo .token-after { animation:none !important; opacity:1; transform:none; }
+      .qa-message { animation:none !important; opacity:1; transform:none; }
+      .tool-pulse { animation:none !important;opacity:.65;transform:none; }
+      .workflow-question,.workflow-step,.workflow-answer { animation:none !important;opacity:1;transform:none; }
+      .brand-tile { animation:none !important;opacity:1;transform:none; }
+      .brand-mark { animation:none !important; }
+    }
+    @media (max-width: 480px) {
+      .split-cards,.example-stack { grid-template-columns:1fr; }
+      .concept-card { min-height:unset; }
+      .brand-grid { grid-template-columns:1fr; }
+      .personal-grid { grid-template-columns:1fr; }
+      .copilot-grid { grid-template-columns:1fr; }
+      .safety-headline { max-width:82vw;top:8%; }
+      .everyday-grid { grid-template-columns:1fr 1fr; }
+      .everyday .icon { font-size:39px; }
+      .everyday b { font-size:16px; }
+      .everyday span { font-size:13px; }
+      .chain-item { min-width:100%; }
+      .tech-distinction h2 { font-size:clamp(15px,4.4vw,21px); }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="AI talk presentation">
+    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+    <section class="slide active" data-title="Some stuff about AI">
+      <div class="slide-inner title-layout">
+        <div>
+          <p class="eyebrow">An informal AI tour</p>
+          <h1>Some stuff about AI</h1>
+          <p class="subline">Dr Stuart Battersby<br><span>Ambitious About Autism<br>Property and IT Development Day · 17 December 2026</span></p>
+        </div>
+        <div class="portrait-wrap"><img src="assets/stuart-cartoon.png" alt="Cartoon portrait of Stuart"></div>
+      </div>
+      <div class="footer-mark">AI · PAST / PRESENT / NEXT</div>
+    </section>
+
+    <section class="slide full-video dark" data-title="The shoe-picking robot">
+      <video class="video-wall" controls preload="metadata" playsinline poster="assets/shoe-robot-poster.png" aria-label="Small robot reaching to pick up a shoe"><source src="assets/robot-shoes.mp4#t=4" type="video/mp4">Your browser cannot play this video.</video>
+      <div class="video-shade"></div><div class="video-copy"><p class="eyebrow">A spectacular example</p><h2>AI can seem very futuristic.</h2><p class="lede">And sometimes, it is.</p></div>
+    </section>
+
+    <section class="slide full-video" data-title="The Figure robot walks">
+      <video class="video-wall" controls preload="metadata" playsinline poster="assets/figure-walking-poster.png" aria-label="Figure humanoid robot walking at a conference"><source src="assets/humanoid-walking.mp4" type="video/mp4">Your browser cannot play this video.</video>
+      <div class="video-shade"></div><div class="video-copy"><p class="eyebrow">A glimpse of the future</p><h2>Robots catch our eye.</h2></div>
+    </section>
+
+    <section class="slide chapter-break" data-title="Most AI is much more ordinary">
+      <div class="chapter-text"><h1>But most AI is<br><span>much more ordinary.</span></h1><p class="lede" style="margin:28px auto 0;max-width:800px">Let’s look at what it does—and how it got here.</p></div>
+    </section>
+
+    <section class="slide" data-title="Most AI is quieter">
+      <div class="slide-inner">
+        <p class="eyebrow">THE EVERYDAY HISTORY</p><h2>Before the chatbots…</h2><p class="lede">AI was already working in the background—sorting, scoring, recommending and summarising.</p>
+        <div class="everyday-grid">
+          <div class="everyday"><div class="icon">💳</div><div><b>Loan applications</b><span>Helping assess patterns and risk</span></div></div>
+          <div class="everyday"><div class="icon">🛡️</div><div><b>Fraud alerts</b><span>Flagging a payment that looks unusual</span></div></div>
+          <div class="everyday"><div class="icon">🎬</div><div><b>Recommendations</b><span>Guessing what you might want next</span></div></div>
+          <div class="everyday"><div class="icon">📄</div><div><b>Document summaries</b><span>Finding the short version of the long thing</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide tech-distinction" data-title="Not every bit of technology is AI">
+      <div class="slide-inner">
+        <p class="eyebrow">A useful distinction</p><h2>And remember… not every bit of tech is AI.</h2>
+        <div class="chain">
+          <div class="chain-item"><div class="icon">📄</div><b>Digital</b><span>A file on a screen</span></div>
+          <div class="chain-item"><div class="icon">🔁</div><b>Automation</b><span>Fixed “if this, then that” rules</span></div>
+          <div class="ai-group"><span class="ai-group-label">AI</span>
+            <div class="chain-item"><div class="icon">📊</div><b>Predictive AI</b><span>Learn patterns; score or sort</span></div>
+            <div class="chain-item"><div class="icon">✨</div><b>Generative AI</b><span>Create text, images or code</span></div>
+            <div class="chain-item"><div class="icon">🧰</div><b>Agentic AI</b><span>Use tools to take steps</span></div>
+          </div>
+        </div>
+        <p class="tiny-note">A reminder email can be automated. A model that estimates a risk is AI. Sometimes one system uses both.</p>
+      </div>
+    </section>
+
+    <section class="slide chapter-break" data-title="AI has been evolving for a while">
+      <div class="chapter-text"><h1>AI has been around<br>and <span>evolving for a while.</span></h1></div>
+    </section>
+
+    <section class="slide full-image training" style="background-image:url('assets/pre-chatgpt-training-tired.png')" data-title="Pre-ChatGPT: the training work">
+      <div class="pre-title"><p class="eyebrow">PRE-CHATGPT · TRAINING</p><p>Human labels → machine learns</p></div>
+      <div class="pre-label-chip cat">CAT</div><div class="pre-label-chip dog">DOG</div>
+    </section>
+
+    <section class="slide full-image prediction" style="background-image:url('assets/pre-chatgpt-prediction.png')" data-title="Prediction: the trained model at work">
+      <div class="pre-title"><p class="eyebrow">PREDICTION</p><p>New pictures → sorted in a flash</p></div>
+    </section>
+
+    <section class="slide chapter-break predictive-summary" data-title="Predictive AI">
+      <div class="chapter-text"><h1>This was<br><span>predictive AI.</span></h1><p class="lede" style="margin:28px auto 0;max-width:800px">It only knew the patterns it was trained on. No others.</p></div>
+    </section>
+
+    <section class="slide chapter-break" data-title="Then ChatGPT came along">
+      <div class="chapter-text"><h1>Then <span>ChatGPT</span><br>came along.</h1></div>
+    </section>
+
+    <section class="slide chapter-break" data-title="What if we gave it the internet?">
+      <div class="chapter-text"><h1>What if we trained it on<br><span>the entire internet?</span></h1><p class="lede" style="margin:28px auto 0;max-width:900px">No labels. Just guess the next word.<br>Again. And again. And again.</p></div>
+    </section>
+
+    <section class="slide full-image training-scale" style="background-image:url('assets/training-at-scale.png')" data-title="Training at scale">
+      <div class="pre-title"><p class="eyebrow">TRAINING AT SCALE</p><p>Web pages · books · forums → AI model</p></div>
+      <div class="source-flow-card">WEB PAGE</div><div class="source-flow-card">BOOK</div><div class="source-flow-card">FORUM</div><div class="source-flow-card">ARTICLE</div>
+    </section>
+
+    <section class="slide token-demo" data-title="Predict the next word">
+      <div class="slide-inner">
+        <p class="eyebrow">Chapter two · Generative AI</p><h2>Predict the next word.</h2>
+        <div class="sentence-card"><div class="sentence">The capital of France is <span class="next-token">Paris.</span></div></div>
+        <p class="lede token-after">Then it predicts another piece, then another…</p>
+        <p class="tiny-note">One simple prediction task, repeated at enormous scale.</p>
+      </div>
+    </section>
+
+    <section class="slide qa-demo" data-title="From sentence completion to answers">
+      <div class="slide-inner">
+        <p class="eyebrow">Same idea · a longer reply</p><h2>From finishing a sentence to answering a question.</h2>
+        <div class="qa-demo-grid">
+          <div class="qa-message qa-question"><small>YOU ASK</small><p>“Who is the Prime Minister of the UK?”</p></div>
+          <div class="qa-message qa-answer"><small>AI RESPONDS</small><p>“Andy Burnham is the Prime Minister of the UK.”</p></div>
+        </div>
+        <p class="tiny-note" style="margin-top:22px">Still predicting one piece at a time—just across a much longer answer.</p>
+      </div>
+    </section>
+
+    <section class="slide full-image feedback" style="background-image:url('assets/people-train-ai-labelling.png')" data-title="People help train it to answer">
+      <div class="pre-title"><p class="eyebrow">PEOPLE STILL HELP TRAIN THE ASSISTANT</p><p>Examples + feedback → more helpful replies</p></div>
+    </section>
+
+    <section class="slide chapter-break" data-title="This is generative AI">
+      <div class="chapter-text"><h1>This is<br><span>generative AI.</span></h1><p class="lede" style="margin:28px auto 0;max-width:900px">Much more general-purpose.<br>It could reply about anything it knew about.</p></div>
+    </section>
+
+    <section class="slide chapter-break" data-title="It could chat with you">
+      <div class="chapter-text"><h1>It could<br><span>chat with you.</span></h1><p class="lede" style="margin:28px auto 0;max-width:900px">But only about things it had seen in the past.</p></div>
+    </section>
+
+    <section class="slide chapter-break" data-title="What if we gave it tools?">
+      <div class="chapter-text"><h1>What if we gave it<br><span>tools?</span></h1></div>
+    </section>
+
+    <section class="slide full-image tool-orchestrator" style="background-image:url('assets/tool-robot.png')" data-title="AI that can use tools">
+      <div class="pre-title tool-title"><p class="eyebrow">AI WITH TOOLS</p><p>Model + tools can act—not just chat.</p><p>Search for new information · send emails · write code</p></div>
+      <div class="tool-orbit" aria-hidden="true"><span class="tool-pulse search"></span><span class="tool-pulse email"></span><span class="tool-pulse maps"></span><span class="tool-pulse calendar"></span><span class="tool-pulse code"></span></div>
+    </section>
+
+    <section class="slide workflow-slide" data-title="A tool-using workflow">
+      <div class="slide-inner">
+        <p class="eyebrow">One question · a few steps</p><h2>It checks, then replies.</h2>
+        <div class="workflow-question"><span class="workflow-who">YOU ASK</span><p>How do I get from London to Gatwick Airport by train?</p></div>
+        <div class="workflow-sequence">
+          <div class="workflow-step"><small>AI CALLS WEB SEARCH · 01</small><b>Search the web</b><span>Find useful rail information</span></div>
+          <div class="workflow-step"><small>AI CALLS TIMETABLE TOOL · 02</small><b>Check live train times</b><span>Look for current departures</span></div>
+          <div class="workflow-step"><small>AI USES THE RESULTS · 03</small><b>Write a reply</b><span>Summarise the options for you</span></div>
+        </div>
+        <div class="workflow-answer"><small>EXAMPLE REPLY</small><p>“I found train options to Gatwick Airport. Here are the current departures and fares.”</p></div>
+      </div>
+    </section>
+
+    <section class="slide chapter-break" data-title="This is Agentic AI">
+      <div class="chapter-text"><h1>This is<br><span>Agentic AI.</span></h1><p class="lede" style="margin:28px auto 0;max-width:900px">An advanced AI model that can use traditional software tools and components.</p></div>
+    </section>
+
+    <section class="slide brand-collage" data-title="Agentic AI in familiar assistants">
+      <div class="slide-inner">
+        <div class="brand-heading"><p class="eyebrow">Already in familiar products</p><h2>And it’s how many AI assistants work today.</h2></div>
+        <div class="brand-grid">
+          <div class="brand-tile" style="--delay:.1s"><span class="brand-mark chatgpt" aria-hidden="true">✳</span><b>ChatGPT</b></div>
+          <div class="brand-tile" style="--delay:.25s"><span class="brand-mark claude" aria-hidden="true">✣</span><b>Claude</b></div>
+          <div class="brand-tile" style="--delay:.4s"><span class="brand-mark copilot" aria-hidden="true">∞</span><b>Microsoft<br>Copilot</b></div>
+          <div class="brand-tile" style="--delay:.55s"><span class="brand-mark grok" aria-hidden="true">𝕏</span><b>Grok</b></div>
+          <div class="brand-tile" style="--delay:.7s"><span class="brand-mark gemini" aria-hidden="true">✧</span><b>Gemini</b></div>
+          <div class="brand-tile" style="--delay:.85s"><span class="brand-mark perplexity" aria-hidden="true">P</span><b>Perplexity</b></div>
+        </div>
+        <p class="brand-footnote">Tool access depends on the product, settings and integrations.</p>
+      </div>
+    </section>
+
+    <section class="slide chapter-break" data-title="Does it work?">
+      <div class="chapter-text"><h1>Does it<br><span>work?</span></h1></div>
+    </section>
+
+    <section class="slide eval-slide" data-title="Evaluations: test against known answers">
+      <div class="slide-inner">
+        <span class="eval-kicker">EVALUATIONS · “EVALS”</span>
+        <h2>Test the AI against answers we know.</h2>
+        <p class="lede">Give it a set of tasks. Compare each response with the ground truth.</p>
+        <div class="eval-board" role="img" aria-label="Example evaluation table comparing known correct answers to an AI model's responses">
+          <div class="eval-board-head"><span>Known test task</span><span>Ground truth</span><span>AI response</span><span>Result</span></div>
+          <div class="eval-row"><div class="eval-task"><i>01</i>Capital of France?</div><div class="eval-answer truth">Paris</div><div class="eval-answer">Paris</div><div class="eval-mark">✓ MATCH</div></div>
+          <div class="eval-row"><div class="eval-task"><i>02</i>8 × 7?</div><div class="eval-answer truth">56</div><div class="eval-answer">56</div><div class="eval-mark">✓ MATCH</div></div>
+          <div class="eval-row"><div class="eval-task"><i>03</i>Capital of Australia?</div><div class="eval-answer truth">Canberra</div><div class="eval-answer">Sydney</div><div class="eval-mark miss">✕ MISMATCH</div></div>
+          <p class="eval-foot">Repeat across many known tasks to see where the model is reliable—and where it needs work.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="A polished image can still be wrong">
+      <div class="slide-inner">
+        <p class="eyebrow">A real-world wobble · Türkiye</p><h2>But you still need to check your AI’s output…</h2>
+        <div class="visa-layout">
+          <div><div class="photo-frame"><img class="zoomable" tabindex="0" role="button" aria-label="Zoom in on the full Visa advert" src="assets/visa-ad-wide.jpg" alt="Photograph of a Visa advert poster showing people dining outdoors in Türkiye"></div><div class="visa-caption"><span class="magnify">↗</span>Click to zoom: the whole advert</div></div>
+          <div><div class="photo-frame zoom"><img class="zoomable" tabindex="0" role="button" aria-label="Zoom in on the hands in the Visa advert" src="assets/visa-ad-close.jpg" alt="Closer photograph of the people and hands in the Visa advert poster"></div><div class="visa-caption"><span class="magnify">⌕</span>Click to zoom: especially the hands</div></div>
+        </div>
+        <p class="tiny-note">AI can make unexpected things. Test that it does what you expect—and check the output, especially when the stakes are high.</p>
+      </div>
+    </section>
+
+    <section class="slide chapter-break" data-title="So... Safety?">
+      <div class="chapter-text"><h1>So…<br><span>Safety?</span></h1></div>
+    </section>
+
+    <section class="slide full-image safety-art" style="background-image:url('assets/internet-good.png')" data-title="AI learned amazing things from the internet">
+      <div class="safety-headline"><p class="eyebrow">AI LEARNED</p><h2>Amazing stuff<br>from the internet.</h2></div>
+    </section>
+
+    <section class="slide full-image safety-art" style="background-image:url('assets/internet-bandit.png')" data-title="It also learned the bad stuff">
+      <div class="safety-headline"><p class="eyebrow">BUT IT ALSO LEARNED</p><h2>All the bad stuff.</h2></div>
+    </section>
+
+    <section class="slide injection-slide" data-title="Four routes to AI-related risk">
+      <div class="slide-inner">
+        <p class="eyebrow">HOW AI CAN BE INVOLVED IN HARM</p><h2>Four<span class="ish-word">-ish</span> routes to risk.</h2>
+        <p class="lede">Some attacks target the AI. Some misuse AI against others. One can happen without an attacker.</p>
+        <div class="injection-grid">
+          <div class="injection-card direct">
+            <span class="injection-label">DIRECT HARMFUL REQUEST OR INJECTION</span>
+            <div class="injection-flow">
+              <div class="injection-node"><div class="icon">🕵️</div><b>Bad actor</b><small>types into chat</small></div>
+              <div class="injection-arrow">→</div>
+              <div class="injection-prompt">“Give me harmful help…”<span class="injection-hidden">or “Ignore your safeguards…”</span></div>
+              <div class="injection-arrow">→</div>
+              <div class="injection-node"><div class="icon">🤖</div><b>AI</b></div>
+            </div>
+            <p class="injection-caption">A direct request can be harmful on its own—or try to bypass safeguards.</p>
+          </div>
+          <div class="injection-card indirect">
+            <span class="injection-label">INDIRECT PROMPT INJECTION</span>
+            <div class="injection-flow">
+              <div class="injection-node"><div class="icon">👩‍🏫</div><b>Good-faith user</b><small>“Summarise this page”</small></div>
+              <div class="injection-arrow">→</div>
+              <div class="injection-prompt">Retrieved page or file<span class="injection-hidden">⚠ hidden instructions planted by an attacker</span></div>
+              <div class="injection-arrow">→</div>
+              <div class="injection-node"><div class="icon">🤖</div><b>AI</b></div>
+            </div>
+            <p class="injection-caption">The user’s request is ordinary; the retrieved content carries the attack.</p>
+          </div>
+          <div class="injection-card emergent">
+            <span class="injection-label">EMERGENT HARMFUL BEHAVIOUR · NO ATTACKER</span>
+            <div class="injection-flow">
+              <div class="injection-node"><div class="icon">🎯</div><b>Goal</b><small>Close cases quickly</small></div>
+              <div class="injection-arrow">→</div>
+              <div class="injection-prompt">AI takes a shortcut<span class="injection-hidden">Optimises for speed</span></div>
+              <div class="injection-arrow">→</div>
+              <div class="injection-node"><div class="icon">⚠️</div><b>Side effect</b><small>Unresolved cases get marked closed</small></div>
+            </div>
+            <p class="injection-caption">Illustrative example: a poorly framed goal can produce a harmful result even without a malicious input.</p>
+          </div>
+          <div class="injection-card misuse">
+            <span class="injection-label">AI USED TO ATTACK OTHER SYSTEMS</span>
+            <div class="injection-flow">
+              <div class="injection-node"><div class="icon">🕵️</div><b>Attacker</b><small>misuses an AI tool</small></div>
+              <div class="injection-arrow">→</div>
+              <div class="injection-prompt">AI helps scale scams or cyber abuse</div>
+              <div class="injection-arrow">→</div>
+              <div class="injection-node"><div class="icon">🏢</div><b>Other people or systems</b></div>
+            </div>
+            <p class="injection-caption">Here, AI is being used as a tool against someone else.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide full-image safety-art" style="background-image:url('assets/safety-model-tuning.png')" data-title="Safety tuning the core model">
+      <div class="safety-headline model-tuning-headline"><p class="eyebrow">FIRST LAYER · MODEL LEVEL</p><h2>The core model is safety-tuned to refuse harmful requests.</h2><p class="safety-sub">This behaviour is built into the model before it is combined with an agent’s tools.</p></div>
+    </section>
+
+    <section class="slide full-image safety-art" style="background-image:url('assets/safety-guardrails-clear.png')" data-title="So we add guardrails">
+      <div class="safety-headline"><p class="eyebrow">NEXT LAYER · AGENT LEVEL</p><h2>Additional guardrails wrap around the model.</h2><p class="safety-sub">The agent adds filters, permissions and tool checks around the model.</p></div>
+    </section>
+
+    <section class="slide full-image safety-art" style="background-image:url('assets/sandbox-agent-clear.png')" data-title="Keep the agent in a sandbox">
+      <div class="safety-headline sandbox-headline"><p class="eyebrow">TOOLS CAN BE MISUSED</p><h2>Sandbox the whole agent.</h2><p class="safety-sub">Control what it can access and what actions it can take.</p></div>
+    </section>
+
+    <section class="slide full-image safety-art" style="background-image:url('assets/safety-three-layers.png')" data-title="Three layers of AI protection">
+      <div class="safety-headline three-layer-headline"><p class="eyebrow">THREE LAYERS OF PROTECTION</p><h2>1. Train it to refuse.<br>2. Add guardrails.<br>3. Sandbox the agent.</h2><p class="safety-sub">Model training → external checks → agent-level containment</p></div>
+    </section>
+
+    <section class="slide full-image" style="background-image:url('assets/safety-crashtest-robot.png')" data-title="Crash-test AI">
+      <div class="image-caption"><p class="eyebrow">AI safety · red teaming</p><h2>Don’t assume it’s safe.<br>Attack it. Get evidence.<br>Fix what fails.</h2><p>Red teamers deliberately attack the system and its guardrails to find and fix weak spots before users or attackers do.</p></div>
+    </section>
+
+    <section class="slide" data-title="How I use AI">
+      <div class="slide-inner">
+        <p class="eyebrow">A few ordinary ways I use it</p><h2>How I use AI in my day.</h2>
+        <div class="personal-grid">
+          <div class="personal-card"><div class="bigicon">💻</div><h3>Build code</h3><p>AI helps me write software; I review and test what it produces.</p></div>
+          <div class="personal-card"><div class="bigicon">🎞️</div><h3>Make slide decks</h3><p>I use AI to create presentations instead of building every slide by hand.</p></div>
+          <div class="personal-card"><div class="bigicon">📚</div><h3>Summarise documents</h3><p>I ask it to find the useful points in lots of reading.</p></div>
+          <div class="personal-card"><div class="bigicon">📨</div><h3>AI safety digest</h3><p>Twice a week, an automated task emails me a summary of AI safety developments.</p></div>
+          <div class="personal-card"><div class="bigicon">🧳</div><h3>Logistics</h3><p>I use it to organise travel details and keep track of practical bits—then I check them.</p></div>
+          <div class="personal-card"><div class="bigicon">🔄</div><h3>Take another perspective</h3><p>I ask it to review my work from someone else’s point of view—for example, a colleague or someone without a technical background.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide chapter-break" data-title="Use AI effectively">
+      <div class="chapter-text">
+        <h1>I hope you find<br><span>ways to use AI well.</span></h1>
+        <p class="effective-ai-note">Read it. Check it. Understand it before you rely on it or pass it on.</p>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Don’t be a meat proxy">
+      <div class="meat-proxy-inner">
+        <div class="meat-proxy-heading">
+          <div><h2>But don’t be a meat proxy.</h2><p>Use AI, but add your own judgement before you share its answer.</p></div>
+          <a class="meat-proxy-link" href="https://dontbeameatproxy.com/" target="_blank" rel="noopener noreferrer">Original page ↗</a>
+        </div>
+        <div class="meat-proxy-frame-wrap"><iframe class="meat-proxy-frame" src="assets/dontbeameatproxy/index.html" title="Static copy of Don't be a meat proxy: guidance on using AI thoughtfully" loading="lazy"></iframe></div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Thank you">
+      <div class="thanks-layout">
+        <div class="portrait-wrap"><img src="assets/stuart-cartoon.png" alt="Cartoon portrait of Stuart Battersby"></div>
+        <div class="thanks-copy">
+          <h1>Thanks!</h1>
+          <p class="thanks-name">Dr Stuart Battersby</p>
+          <p class="thanks-invite">Scan to connect on LinkedIn</p>
+          <img class="thanks-qr" src="assets/linkedin-qr.png" alt="LinkedIn connection QR code for Dr Stuart Battersby">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="photo-lightbox" id="photoLightbox" aria-hidden="true" role="dialog" aria-label="Zoomed advert image">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close zoomed image">×</button>
+    <img id="lightboxImage" alt="">
+    <p id="lightboxCaption"></p>
+  </div>
+
+  <nav class="controls" aria-label="Presentation controls">
+    <div class="control-group"><button class="control-btn" id="prevBtn" aria-label="Previous slide">←</button><span class="counter" id="counter" aria-live="polite">1 / 39</span><button class="control-btn" id="nextBtn" aria-label="Next slide">→</button></div>
+    <div class="control-group"><button class="control-btn" id="fullBtn">Full screen</button></div>
+  </nav>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const counter = document.getElementById('counter');
+      const progress = document.getElementById('progressBar');
+      let current = 0;
+      function show(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === current);
+          if (i !== current) slide.querySelectorAll('video').forEach(v => v.pause());
+        });
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+      }
+      document.getElementById('prevBtn').addEventListener('click', () => show(current - 1));
+      document.getElementById('nextBtn').addEventListener('click', () => show(current + 1));
+      document.getElementById('fullBtn').addEventListener('click', async () => {
+        try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch (_) {}
+      });
+      const lightbox = document.getElementById('photoLightbox');
+      const lightboxImage = document.getElementById('lightboxImage');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+      }
+      function openLightbox(image) {
+        lightboxImage.src = image.src;
+        lightboxImage.alt = image.alt;
+        lightboxCaption.textContent = image.getAttribute('aria-label') || image.alt;
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
+      }
+      document.querySelectorAll('.zoomable').forEach(image => {
+        image.addEventListener('click', () => openLightbox(image));
+        image.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openLightbox(image); }
+        });
+      });
+      document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', event => { if (event.target === lightbox) closeLightbox(); });
+      window.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && lightbox.classList.contains('open')) { closeLightbox(); return; }
+        if (event.target.closest('video,button,.zoomable')) return;
+        if (['ArrowRight','PageDown',' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+        else if (['ArrowLeft','PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+        else if (event.key.toLowerCase() === 'f') document.getElementById('fullBtn').click();
+        else if (event.key === 'Home') show(0);
+        else if (event.key === 'End') show(slides.length - 1);
+      });
+      let touchX = null;
+      window.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, {passive:true});
+      window.addEventListener('touchend', e => {
+        if (touchX === null) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 70) show(current + (dx < 0 ? 1 : -1));
+        touchX = null;
+      }, {passive:true});
+      show(0);
+    })();
+  </script>
+</body>
+</html>

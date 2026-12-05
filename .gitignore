@@ -1,0 +1,3 @@
+# Source backups and temporary working files are kept outside the presentation repo.
+/source-media-originals/
+/work/
