@@ -322,7 +322,7 @@
     .pre-label-chip.dog { left:38.4%; top:41.3%; animation-delay:1.35s; }
     @keyframes labelFly { 0%,12% { transform:translate(0,0); opacity:.25; } 19% { opacity:1; } 72% { transform:translate(24vw,14vh) scale(.82); opacity:1; } 90%,100% { transform:translate(24vw,14vh) scale(.82); opacity:0; } }
     .chapter-break { background:radial-gradient(ellipse at 50% 54%,rgba(28,160,212,.2),transparent 42%),linear-gradient(135deg,#060b16,#0a1627 50%,#0d0a1e); }
-    .chapter-break::before { width:50vw;height:50vw;right:25vw;top:25vh;background:rgba(93,95,255,.09); }
+    .chapter-break::before { width:min(50vw,80vh);height:min(50vw,80vh);left:50%;right:auto;top:50%;transform:translate(-50%,-50%);background:rgba(93,95,255,.09); }
     .chapter-break .chapter-text { position:relative;z-index:1;text-align:center;max-width:1000px; }
     .chapter-break h1 { max-width:none;margin:0;font-size:clamp(50px,8.7vw,118px);line-height:.98;letter-spacing:-.065em; }
     .chapter-break h1 span { color:#71f2e1;text-shadow:0 0 45px rgba(76,228,211,.24); }
