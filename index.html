@@ -221,6 +221,9 @@
     .personal-card .bigicon { font-size:65px; }
     .personal-card h3 { font-size:26px; margin:12px 0 8px; }
     .personal-card p { color:var(--muted); font-size:17px; line-height:1.45; max-width:400px; }
+    .simple-start-layout { width:min(1120px,100%); display:grid; grid-template-columns:1fr .58fr; gap:clamp(28px,5vw,72px); align-items:center; position:relative; z-index:1; }
+    .simple-start-layout h1 { max-width:600px; font-size:clamp(46px,6.8vw,82px); }
+    .simple-start-image { justify-self:center; max-height:74vh; width:auto; max-width:min(34vw,390px); display:block; object-fit:contain; border:7px solid rgba(255,255,255,.95); border-radius:24px; box-shadow:0 22px 70px rgba(0,0,0,.38),0 0 0 1px rgba(76,228,211,.2); }
     .quote { font-size:clamp(23px,3vw,37px); letter-spacing:-.03em; line-height:1.2; font-weight:780; margin:28px 0; max-width:800px; }
     .safety-row { display:grid; grid-template-columns:1fr 1fr; gap:23px; margin-top:28px; }
     .safety-card { border:1px solid rgba(154,218,232,.22); background:rgba(14,31,47,.72); border-radius:24px; padding:26px; min-height:240px; }
@@ -355,6 +358,9 @@
       .title-layout,.media-layout,.training-layout,.visa-layout,.personal-split,.safety-row,.qa-demo-grid { grid-template-columns:1fr; }
       .portrait-wrap { width:min(48vw,250px); }
       .thanks-layout { grid-template-columns:1fr; gap:14px; }
+      .simple-start-layout { grid-template-columns:1fr; gap:18px; text-align:center; }
+      .simple-start-layout h1 { margin:0 auto; font-size:clamp(40px,8vw,58px); }
+      .simple-start-image { max-height:52vh; max-width:min(58vw,320px); }
       .thanks-layout .portrait-wrap { width:min(30vw,180px); }
       .thanks-copy h1 { font-size:clamp(38px,8vw,56px); }
       .thanks-name { font-size:clamp(20px,4vw,26px); margin-bottom:5px; }
@@ -723,6 +729,13 @@
           <div class="personal-card"><div class="bigicon">🧳</div><h3>Logistics</h3><p>I use it to organise travel details and keep track of practical bits—then I check them.</p></div>
           <div class="personal-card"><div class="bigicon">🔄</div><h3>Take another perspective</h3><p>I ask it to review my work from someone else’s point of view—for example, a colleague or someone without a technical background.</p></div>
         </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="An idea for a simple start">
+      <div class="simple-start-layout">
+        <h1>An idea for a simple start...</h1>
+        <img class="simple-start-image" src="assets/claude-laptop-simple-start.jpg" alt="Screenshot of Claude explaining how to turn on a laptop">
       </div>
     </section>
 
